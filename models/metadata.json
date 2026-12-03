@@ -1,0 +1,116 @@
+{
+  "model_version": "xgb-2026-12-03",
+  "features": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "amount_log",
+    "hour"
+  ],
+  "split": {
+    "train": 199364,
+    "val": 42721,
+    "test": 42722,
+    "test_frauds": 52
+  },
+  "best_iteration": 104,
+  "test_metrics": {
+    "pr_auc": 0.6698030580488089,
+    "pr_auc_ci95": [
+      0.5266853779241084,
+      0.8067951769330627
+    ],
+    "recall_at_0.1pct_fpr": 0.75,
+    "brier": 0.00046610276331193745
+  },
+  "baseline_test_metrics": {
+    "model": "logistic_regression",
+    "pr_auc": 0.6938263469925627,
+    "recall_at_0.1pct_fpr": 0.75,
+    "brier": 0.03904482059502499,
+    "pr_auc_ci_lo": 0.5527094467083362,
+    "pr_auc_ci_hi": 0.8381273341886745
+  },
+  "policy": {
+    "review_cost": 5.0,
+    "false_decline_cost": 10.0,
+    "decline_prob": 0.9
+  },
+  "policy_results": {
+    "approve_all": {
+      "total_cost": 6168.880000000001,
+      "fraud_loss": 6168.880000000001,
+      "review_cost": 0.0,
+      "false_decline_cost": 0.0,
+      "fraud_caught": 0,
+      "fraud_total": 52,
+      "fraud_eur_caught": 0.0,
+      "good_customers_flagged": 0
+    },
+    "fixed_0.5": {
+      "total_cost": 2681.02,
+      "fraud_loss": 2621.02,
+      "review_cost": 0.0,
+      "false_decline_cost": 60.0,
+      "fraud_caught": 37,
+      "fraud_total": 52,
+      "fraud_eur_caught": 3547.86,
+      "good_customers_flagged": 6
+    },
+    "cost_policy": {
+      "total_cost": 2643.1600000000003,
+      "fraud_loss": 2373.1600000000003,
+      "review_cost": 220.0,
+      "false_decline_cost": 50.0,
+      "fraud_caught": 38,
+      "fraud_total": 52,
+      "fraud_eur_caught": 3795.7200000000003,
+      "good_customers_flagged": 49
+    }
+  },
+  "sensitivity": [
+    {
+      "review_cost": 2.0,
+      "cost_policy": 2561.1600000000003,
+      "fixed_0.5": 2681.02,
+      "saved": 119.85999999999967
+    },
+    {
+      "review_cost": 5.0,
+      "cost_policy": 2643.1600000000003,
+      "fixed_0.5": 2681.02,
+      "saved": 37.85999999999967
+    },
+    {
+      "review_cost": 20.0,
+      "cost_policy": 2723.1600000000003,
+      "fixed_0.5": 2681.02,
+      "saved": -42.14000000000033
+    }
+  ]
+}
