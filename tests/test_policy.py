@@ -22,7 +22,7 @@ def test_low_probability_is_approved():
 def test_vectorized_matches_scalar():
     p = np.array([0.95, 0.05, 0.05, 0.0001])
     amt = np.array([2000, 2000, 3, 500])
-    expected = [decide(pi, ai, CFG) for pi, ai in zip(p, amt)]
+    expected = [decide(pi, ai, CFG) for pi, ai in zip(p, amt, strict=True)]
     assert list(decide_many(p, amt, CFG)) == expected
 
 
