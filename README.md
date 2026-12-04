@@ -1,25 +1,30 @@
 # Fraud Scoring API
 
-A deployed credit card fraud-scoring service. Each transaction gets a calibrated fraud probability, an **approve / review / decline** decision chosen by minimizing expected dollar loss, and the top reasons behind it.
+![CI](https://github.com/TahaH-max/fraud-api/actions/workflows/ci.yml/badge.svg)
 
-> Fill in every `TODO` with your own numbers after training and load testing.
+A credit card fraud-scoring service. Each transaction gets a calibrated fraud probability, an **approve / review / decline** decision chosen by minimizing expected dollar loss, and the top reasons behind it.
 
-## Results (test set: last 15% of transactions by time)
+## Results
 
-| Model | PR-AUC (95% CI) | Recall @ 0.1% FPR | Brier |
+Test set: the last 15% of transactions by time (42,722 transactions, 52 frauds). Confidence intervals are 95% bootstrap intervals.
+
+| Model | PR-AUC (95% CI) | Recall @ 0.1% FPR | Brier score |
 | --- | --- | --- | --- |
-| Logistic regression (baseline) | TODO | TODO | TODO |
-| XGBoost, calibrated | TODO | TODO | TODO |
+| Logistic regression (baseline) | 0.69 (0.55–0.84) | 0.75 | 0.0390 |
+| XGBoost, raw scores | **0.76 (0.63–0.88)** | 0.75 | 0.0054 |
+| XGBoost, isotonic-calibrated | 0.67 (0.53–0.81) | 0.75 | **0.00047** |
 
-| Policy | Total cost (€) | Fraud caught | Good customers flagged |
-| --- | --- | --- | --- |
-| Approve everything | TODO | 0 | 0 |
-| Fixed 0.5 threshold | TODO | TODO | TODO |
-| **Cost-based policy** | **TODO** | TODO | TODO |
+Calibration improves the probabilities (Brier score down 91%) but lowers PR-AUC, because isotonic regression maps many scores to identical values and ties reduce ranking resolution. Ranking quality is best read from the raw model; decisions use the calibrated probabilities.
 
-Sensitivity to review cost (€2 / €5 / €20): TODO
+| Policy (review €5, false decline €10) | Total cost | Fraud caught | Fraud € caught | Good customers flagged |
+| --- | --- | --- | --- | --- |
+| Approve everything | €6,169 | 0 / 52 | €0 | 0 |
+| Fixed 0.5 threshold | €2,681 | 37 / 52 | €3,548 | 6 |
+| **Cost-based policy** | **€2,643** | **38 / 52** | **€3,796** | 49 (0.11%) |
 
-Serving: TODO requests/sec, p95 TODO ms at TODO concurrent users (Locust, AWS App Runner).
+Both model-based policies cut losses about 57% versus approving everything. The cost policy catches more fraud by value but flags more good customers, and with only 52 test frauds its edge over a fixed threshold is within noise. See `models/metadata.json` for the sensitivity of this result to review cost (€2 / €5 / €20).
+
+Serving: about 6 ms per scored transaction including SHAP reason codes (local, single request). Load-test and AWS numbers: coming soon.
 
 ## How it works
 
@@ -52,7 +57,12 @@ docker build -t fraud-api . && docker run -p 8080:8080 fraud-api
 
 ## At production scale
 
-TODO: streaming ingestion (e.g. Kafka), a feature store for velocity features, shadow deployment before rollout, drift monitoring and scheduled retraining, and when you'd pick ECS or Lambda over App Runner.
+- **Real features:** merchant category, transactions per card per hour, distance from usual location, device, time since last purchase. These usually matter more than model choice.
+- **Streaming:** score transactions from an event stream (e.g. Kafka) with a feature store serving up-to-date velocity features.
+- **Safe rollout:** run a new model in shadow mode next to the current one, compare decisions, then shift traffic gradually.
+- **Monitoring:** PSI drift on inputs (see `src/drift.py`), flag-rate alerts, and scheduled retraining as fraud patterns change.
+- **Card testing:** tiny charges cost almost nothing but signal a stolen card. The decline threshold catches high-confidence cases today; production would also price in the card's future exposure.
+- **Hosting:** App Runner for simplicity; ECS on Fargate for more control at scale; Lambda only if traffic is spiky and cold starts are acceptable.
 
 ## Limitations
 
